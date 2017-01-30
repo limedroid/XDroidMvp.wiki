@@ -556,6 +556,43 @@ Router.newIntent(context)
 <a name="6"></a>
 ## RxBus篇
 
+对于事件订阅，框架实现了最简单的rxBus，当然也可以使用*EventBus*.使用rxBus需要遵循如下步骤：
+
+### step1 在`XActivity` & `XFragment` & 'XLazyFragment' 中重写 `useEventBus()`方法,使之返回true
+
+```java
+    @Override
+    public boolean useEventBus() {
+        return true;
+    }
+```
+
+### step2 创建实现`IEvent`接口的event
+如创建一个登录事件LoginEvent
+
+```java
+public class LoginEvent implements IBus.IEvent{
+
+    @Override
+    public int getTag() {
+        return 10;		//事件唯一tag
+    }
+}
+```
+
+### step3 编写事件订阅代码
+
+```java
+ BusProvider.getBus().toObservable()
+            .subscribe(new Action1<LoginEvent>() {
+                @Override
+                public void call(LoginEvent loginEvent) {
+                     //TODO 事件处理
+                }
+
+            });
+```
+
 <a name="7"></a>
 ## Cache篇
 
