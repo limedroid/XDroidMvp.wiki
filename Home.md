@@ -486,6 +486,73 @@ public static ILoader getLoader() {
 <a name="5"></a>
 ## Router篇
 
+### 普通的UI跳转
+
+> 不带参数的UI跳转
+
+```java
+Router.newIntent(context)		//context表示当前上下文
+      .to(EndActivity.class)	//to()指定目标context
+      .launch();
+```
+
+### 带参数的UI跳转
+
+> 可使用put()方法指定跳转参数
+
+```java
+Router.newIntent(context)
+      .to(EndActivity.class)
+      .putString("arg_name","xdroid")
+      .launch();
+```
+
+### `StartActivityForResult`类型的跳转
+
+> 通过 `requestCode()`方法指定请求码
+
+```java
+Router.newIntent(context)
+      .to(EndActivity.class)
+      .putString("arg_name","xdroid")
+      .requestCode(100)
+      .launch();
+```
+
+### `overridePendingTransition()`类型的指定动画
+
+> 通过`anim()`指定动画
+
+```java
+Router.newIntent(context)
+      .to(EndActivity.class)
+      .putString("arg_name","xdroid")
+      .anim(enterAnim,exitAnim)
+      .launch();
+```
+
+### 设置flag类型跳转
+
+> 通过`addFlags()`方法指定flag
+
+```java
+Router.newIntent(context)
+      .to(EndActivity.class)
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      .launch();
+```
+
+### 设置场景动画跳转
+
+> 通过`options()`方法指定场景动画
+
+```java
+Router.newIntent(context)
+      .to(EndActivity.class)
+      .options(ActivityOptionsCompat.makeBasic())
+      .launch();
+```
+
 <a name="6"></a>
 ## RxBus篇
 
