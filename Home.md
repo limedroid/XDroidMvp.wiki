@@ -380,6 +380,106 @@ XRecyclerView & XRecyclerContentLayout & XStateController 的使用详见：
 <a name="3"></a>
 ## ImageLoader篇
 
+### 简单使用
+
+```java
+		 //初始化
+        ILFactory.getLoader().init(context);
+        //从Asset中加载
+        ILFactory.getLoader().loadAssets(imageView, assetPath, null);
+        //从file中加载
+        ILFactory.getLoader().loadFile(imageView, new File(filePath), null);
+        //加载网络图片
+        ILFactory.getLoader().loadNet(imageView, urlPath, null);
+        //加载网络图片，设置监听
+        ILFactory.getLoader().loadNet(context, urlPath, null, new LoadCallback() {
+            @Override
+            public void onLoadReady(Bitmap bitmap) {
+					//图片下载成功
+					
+            }
+
+        });
+        //从res中加载
+        ILFactory.getLoader().loadResource(imageView, resIds, null);
+        //清除内存缓存
+        ILFactory.getLoader().clearMemoryCache(context);
+        //继续加载
+        ILFactory.getLoader().resume(context);
+        //暂停加载
+        ILFactory.getLoader().pause(context);
+
+		 //清理磁盘文件缓存
+        new Thread() {
+            @Override
+            public void run() {
+                super.run();
+                ILFactory.getLoader().clearDiskCache(context);
+            }
+        }.start();
+```
+
+> 需要注意的是：`clearDiskCache()`必须在线程中调用
+
+### 扩展加载条件
+
+扩展加载条件如动画、加载中图片、加载失败图片、缩放方式等，可以通过Options类进行扩展.
+
+```java
+ILFactory.getLoader().loadNet(imageView, urlPath,
+                new ILoader.Options(loadingResId, loadErrorResId).scaleType(ImageView.ScaleType.FIT_CENTER));
+
+```
+
+### 使用其他图片加载框架
+
+框架中内置了Glide的实现，如果需要使用其他图片加载框架，如picasso等，按如下步骤进行：
+
+#### step1 利用其他加载框架实现`ILoader`接口
+
+> 如果想使用picasso，则可以写一个`PicassoLoader`，病实现`ILoader`接口。具体实现可参照 `GlideLoader`
+
+```java
+public class GlideLoader implements ILoader{
+
+    void init(Context context){}
+
+    void loadNet(ImageView target, String url, Options options){}
+
+    void loadNet(Context context, String url, Options options, LoadCallback callback{}
+
+    void loadResource(ImageView target, int resId, Options options){}
+
+    void loadAssets(ImageView target, String assetName, Options options){}
+
+    void loadFile(ImageView target, File file, Options options){}
+
+    void clearMemoryCache(Context context){}
+
+    void clearDiskCache(Context context){}
+
+    void resume(Context context){}
+
+    void pause(Context context){}
+
+}
+```
+
+#### step2 修改`ILFactory` # `getLoader()`的实现
+
+```java
+public static ILoader getLoader() {
+        if (loader == null) {
+            synchronized (ILFactory.class) {
+                if (loader == null) {
+                    loader = new PicassoLoader();//此次修改为picassoloader
+                }
+            }
+        }
+        return loader;
+    }
+```
+
 <a name="4"></a>
 ## Net篇
 
