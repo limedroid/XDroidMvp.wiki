@@ -483,6 +483,88 @@ public static ILoader getLoader() {
 <a name="4"></a>
 ## Net篇
 
+必要说明：
+
+* 使用框架net部分有一个必要条件:**实体需要实现IModel接口**
+* 支持多个baseUrl，并可对每个url配置自己的provider
+* 可配置公共provider
+* 核心api类：*XApi*
+
+使用示例：
+
+```java
+Api.getGankService().getGankData(type, PAGE_SIZE, page)
+                .compose(XApi.<GankResults>getApiTransformer()) //统一异常处理
+                .compose(XApi.<GankResults>getScheduler()) //线程调度
+                .compose(getV().<GankResults>bindToLifecycle()) //内存泄漏处理
+                .subscribe(new ApiSubcriber<GankResults>() {
+                    @Override
+                    protected void onFail(NetError error) {
+                        getV().showError(error);
+                    }
+
+                    @Override
+                    public void onNext(GankResults gankResults) {
+                        getV().showData(page, gankResults);
+                    }
+                });
+```
+
+### 啥是*NetProvider*
+
+*NetProvider*是对一个网络请求的基本配置，**一个baseUrl对应一个provider，多个baseUrl也可对应一个公共的provider.**
+
+```java
+public interface NetProvider {
+    Interceptor[] configInterceptors();	//配置拦截器
+
+    void configHttps(OkHttpClient.Builder builder); //配置https
+
+    CookieJar configCookie();	//配置cookie
+
+    RequestHandler configHandler();	//配置通用请求handler
+
+    long configConnectTimeoutMills();	//配置连接超时时长，单位毫秒
+
+    long configReadTimeoutMills();	//配置读超时时长，单位毫秒
+
+    boolean configLogEnable();	//配置是否打印log
+
+    boolean handleError(NetError error); //公共异常处理
+}
+```
+
+### 怎么注册Provider
+
+#### 注册公共provider
+
+```java
+XApi.registerProvider(provider);
+```
+
+#### 为某个baseUrl注册Provider
+
+```java
+XApi.registerProvider(gankUrl,provider);
+```
+
+### Provider的处理顺序
+
+* 首先根据baseUrl，获取其对应的provider
+* 如果provider为空，则将通用provider赋值给provider
+* 若provider为空，则抛出异常
+
+即优先级：局部provider > 公共provider
+
+### 获取service对象
+
+```java
+XApi.getInstance().getRetrofit(API_BASE_URL, true).create(GankService.class);
+```
+
+其他操作，可参照demo。
+
+
 <a name="5"></a>
 ## Router篇
 
