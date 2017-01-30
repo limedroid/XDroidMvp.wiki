@@ -593,6 +593,12 @@ public class LoginEvent implements IBus.IEvent{
             });
 ```
 
+### step4 发送消息
+
+```java
+BusProvider.getBus().post(new LoginEvent());
+```
+
 <a name="7"></a>
 ## Cache篇
 
@@ -669,10 +675,58 @@ void clear();
 <a name="9"></a>
 ## Log篇
 
+框架对log进行了美化输出，目前支持：
+
+* text
+* json
+* xml
+* throwable
+
+具体的可调用：
+
+```java
+XLog.json(json)	//格式化json并输出
+```
+其他使用类似。
+
 <a name="10"></a>
 ## XDroidConf篇
 
+*XDroidConf*目前支持log、cache、router、imageloader、devMode几个部分的配置。
 
+### log
+
+```java
+public static final boolean LOG = true;	//配置是否显示log
+public static final String LOG_TAG = "XDroid"; //配置log的tag
+```
+
+### cache
+
+```java
+public static final String CACHE_SP_NAME = "config";  //配置sharedPref的文件名
+public static final String CACHE_DISK_DIR = "cache";  //配置缓存文件夹名称	
+```
+
+### router
+
+```java
+public static final int ROUTER_ANIM_ENTER = Router.RES_NONE; //配置enterAnimation
+public static final int ROUTER_ANIM_EXIT = Router.RES_NONE;	//配置exitAnimation
+```
+
+### imageloader
+
+```java
+public static final int IL_LOADING_RES = ILoader.Options.RES_NONE; //配置图片加载loding占位图
+public static final int IL_ERROR_RES = ILoader.Options.RES_NONE; //配置图片加载失败占位图
+```
+
+### devMode
+
+```java
+public static final boolean DEV = true;  //配置当前是否是开发阶段
+```
 
 
 
