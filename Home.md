@@ -596,6 +596,63 @@ public class LoginEvent implements IBus.IEvent{
 <a name="7"></a>
 ## Cache篇
 
+XDroid定义了`ICache`接口
+
+```java
+public interface ICache {
+    void put(String key, Object value);         //存
+
+    Object get(String key);                     //取
+
+    void remove(String key);                    //删除
+
+    boolean contains(String key);               //检验是否存在
+
+    void clear();                               //删除所有
+
+}
+```
+
+并实现了`DiskCache`、`MemoryCache`，其内部分别借助 `DiskLruCache`、`LruCache`实现。
+
+### SharedPreferences
+
+`SharedPref`是对SharedPreferences的封装，包含了一系列的`get`&`put`方法、`remove`等。
+推荐实践：创建一个新类，将键名作为常量，并封装对应的put&get静态方法，方便全局使用。如：
+
+```java
+public String getUserName(){
+    return getString(KEY.USER_NAME , null);
+}
+```
+
+> 可以在`XDroidConf`中配置缓存文件名称，默认是`config`
+
+### MemoryCache
+
+`MemoryCache`内部采用`LruCache`实现，是`ICache`的实现类。
+推荐实践：创建一个新类，将键名作为常量，并封装对应的put&get静态方法，方便全局使用。
+
+
+### DiskCache
+
+`DiskCache`内部采用`DiskLruCache`实现，是文件缓存方式，其在基本缓存的基础上，增加了有效期，可以用于Api数据缓存。
+```java
+void put(String key, String value);
+void put(String key, String value, long expireMills);
+String get(String key);
+void remove(String key);
+boolean contains(String key);
+void clear();
+```
+实现了上述方法。
+
+> 可以在`XDroidConf`中配置缓存目录名称，默认是`cache`
+
+### 自定义缓存
+
+自定义缓存只需要实现`ICache`即可。
+
 <a name="8"></a>
 ## Kit篇
 
