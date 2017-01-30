@@ -49,6 +49,171 @@ allprojects {
 <a name="1"></a>
 ## Mvp篇
 
+![mvp概览](https://github.com/limedroid/XDroidMvp/blob/master/mvp.png)
+
+简而言之：P充当V和M的中间人，当V中需要M时，才会有P.
+
+> XActivity、XFragment、XLazyFragment是对V的封装，
+> XPresent是对P的封装。
+> 可直接继承这些类，简化操作.
+
+### 简单UI可以没有P
+
+> 适合V中不需要M的情况，如网络api操作、数据缓存等.
+
+此时`getP()`会返回null，换而言之，在v中不需要调用`getP()`方法
+
+```java
+public class NoPActivity extends XActivity{
+
+    @Override
+    public Object newP() {
+        return null;
+    }
+}
+```
+
+### 一个P对应一个V
+
+> 适合绝大多数情况
+
+此时在P中可通过`getV()`获取对应的V，
+在V中可通过`getP()`获取对应的P
+
+V的定义:
+
+```java
+public class SinglePActivity extends XActivity<PSingle>{
+
+    @Override
+    public PSingle newP() {
+        return new PSingle();
+    }
+}
+```
+
+P的定义：
+
+```java
+public class PSingle extends XPresent<SinglePActivity>{
+
+}
+```
+
+### 一个P对应多个V
+
+> 此种情况也时常出现，和上面一样，
+> 在P中可通过`getV()`获取对应的V，
+> 在V中可通过`getP()`获取对应的P
+
+#### step1 定义V的接口
+
+```java
+public interface ICommonV extends IView<PMulti>{
+    void showError(Exception e);		//这是示例方法
+}
+```
+
+#### step2 定义V
+
+BActivity的定义:
+
+```java
+public class BActivity extends XActivity<PMulti> implements ICommonV {
+    @Override
+    public void initData(Bundle savedInstanceState) {
+        getP().loadData();
+    }
+
+    @Override
+    public int getLayoutId() {
+        return 0;
+    }
+
+    @Override
+    public PMulti newP() {
+        return new PMulti();
+    }
+
+
+    @Override
+    public void showError(Exception e) {
+
+    }
+}
+```
+
+CActivity的定义:
+
+```java
+public class CActivity extends XActivity<PMulti> implements ICommonV{
+
+
+    @Override
+    public void initData(Bundle savedInstanceState) {
+        getP().loadData();
+    }
+
+    @Override
+    public int getLayoutId() {
+        return 0;
+    }
+
+    @Override
+    public PMulti newP() {
+        return new PMulti();
+    }
+
+    @Override
+    public void showError(Exception e) {
+
+    }
+}
+```
+
+#### step3 定义P
+
+```java
+public class PMulti extends XPresent<ICommonV>{
+
+	//这是示例方法
+    public void loadData(){
+        getV().showError(new IllegalStateException(""));
+    }
+}
+```
+
+### `RxPermissions`的使用
+
+> 在V中调用`getRxPermissions()`即可获取到`RxPermissions`实例。
+
+```java
+getRxPermissions()
+                .request(Manifest.permission.CAMERA)
+                .subscribe(new Action1<Boolean>() {
+                    @Override
+                    public void call(Boolean granted) {
+                        if (granted){
+                            //TODO 许可
+                            
+                        }else{
+                            //TODO 未许可
+                            
+                        }
+                    }
+                });
+```
+ 
+### VDelegate的使用
+`VDelegate`中放置一些常用的方法，如显示加载中对话框。。。
+
+```java
+getvDelegate().toastShort("");
+getvDelegate().gone(true,null);
+getvDelegate().toastLong("");
+...
+```
+
 <a name="2"></a>
 ## Base篇
 
@@ -62,7 +227,7 @@ allprojects {
 ## Router篇
 
 <a name="6"></a>
-## rxBus篇
+## RxBus篇
 
 <a name="7"></a>
 ## Cache篇
