@@ -4,7 +4,7 @@
 
 **XDroidMvp**也许是目前最好的mvp框架，至少是使用难度最低、维护成本最小的mvp框架。
 
-![XdroidMvp概览](img/XDroidMvp_total.png)
+![XdroidMvp概览](https://github.com/limedroid/XDroidMvp/blob/master/art/XdroidMvp_total.png)
 
 ## Get Started
 
