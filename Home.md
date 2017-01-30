@@ -4,10 +4,7 @@
 
 **XDroidMvp**也许是目前最好的mvp框架，至少是使用难度最低、维护成本最小的mvp框架。
 
-<p>
-<img src="img/XDroidMvp概览.png"/>
-</p>
-
+![XdroidMvp概览](img/XDroidMvp_total.png)
 
 ## Get Started
 
