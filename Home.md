@@ -665,7 +665,7 @@ public class LoginEvent implements IBus.IEvent{
 ### step3 编写事件订阅代码
 
 ```java
- BusProvider.getBus().toObservable()
+ BusProvider.getBus().toObservable(LoginEvent.class)
             .subscribe(new Action1<LoginEvent>() {
                 @Override
                 public void call(LoginEvent loginEvent) {
